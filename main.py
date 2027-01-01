@@ -42,7 +42,7 @@ from src.evaluation import evaluate_detector
 from src.preprocessing import compute_data_quality_summary, preprocess_eye_data
 from src.simulator import simulate_operator_session
 from src.visualization import plot_cognitive_load_dashboard, plot_detector_comparison
-
+from src.animation import create_gaze_replay_gif
 
 def run_pipeline() -> None:
     """Execute the full eye-tracking analysis and cognitive load pipeline."""
@@ -83,17 +83,19 @@ def run_pipeline() -> None:
     n_alerts = int(timeline_df["alert_triggered"].sum())
     print(f"      Evaluated {len(timeline_df)} windows -> {n_alerts} alert windows triggered.")
 
-    # STEP 6: Save tables (CSV) and graphs (PNG) to the `outputs/` folder
+    # STEP 6: Save tables (CSV), graphs (PNG), and animation (GIF) to the `outputs/` folder
     print("\n[6/6] Saving outputs to 'outputs/' folder...")
     timeline_csv = output_dir / "cognitive_load_timeline.csv"
     timeline_df.to_csv(timeline_csv, index=False)
 
     dash_path = plot_cognitive_load_dashboard(clean_df, timeline_df, output_dir / "cognitive_load_dashboard.png")
     comp_path = plot_detector_comparison(ivt_eval, idt_eval, output_dir / "detector_comparison.png")
+    gif_path = create_gaze_replay_gif(clean_df, timeline_df, output_dir / "gaze_replay.gif")
 
     print(f"      Saved CSV:   {timeline_csv}")
     print(f"      Saved Chart: {dash_path}")
     print(f"      Saved Chart: {comp_path}")
+    print(f"      Saved GIF:   {gif_path}")
     print("\nPipeline completed successfully!")
 
 
